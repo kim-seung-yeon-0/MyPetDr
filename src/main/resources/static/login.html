@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>로그인</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<h1>로그인</h1>
+<form id="loginForm">
+    <label>이메일 <input type="email" name="email" required></label>
+    <label>비밀번호 <input type="password" name="password" required></label>
+    <button type="submit">로그인</button>
+</form>
+<p id="result" role="status"></p>
+<p><a href="/signup.html">회원가입</a></p>
+
+<script src="/js/api.js"></script>
+<script>
+    const form = document.getElementById("loginForm");
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const response = await fetch("/api/login", {
+            method: "POST",
+            headers: { "X-XSRF-TOKEN": getCsrfToken() },
+            body: new URLSearchParams(new FormData(form))
+        });
+
+        if (response.ok) {
+            location.href = "/";
+        } else {
+            showResult("이메일 또는 비밀번호가 맞지 않습니다.");
+        }
+    });
+</script>
+</body>
+</html>

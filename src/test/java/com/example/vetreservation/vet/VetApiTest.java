@@ -29,6 +29,6 @@ class VetApiTest {
     @Test
     void 다른_주소는_로그인해야_한다() throws Exception {
         mockMvc.perform(get("/api/reservations"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().isUnauthorized());
     }
 }
