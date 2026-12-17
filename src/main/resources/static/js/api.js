@@ -63,3 +63,11 @@ const statusNames = {
     CANCELED: "취소됨",
     NO_SHOW: "오지 않음"
 };
+
+// 오늘 날짜를 2026-12-21 같은 모양으로 만든다
+function getToday() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return now.getFullYear() + "-" + month + "-" + day;
+}

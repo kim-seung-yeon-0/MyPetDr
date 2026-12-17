@@ -35,14 +35,6 @@
         select.append(option);
     }
 
-    // 오늘 날짜를 2026-12-21 같은 모양으로 만든다
-    function getToday() {
-        const now = new Date();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        return now.getFullYear() + "-" + month + "-" + day;
-    }
-
     // 시간 버튼을 보여준다
     async function showSlots() {
         selectedTime = null;
