@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>내 반려동물</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav><a href="/">처음으로</a></nav>
+<h1>내 반려동물</h1>
+<ul id="pets"></ul>
+
+<h2>새로 등록하기</h2>
+<form id="petForm">
+    <label>이름 <input type="text" name="name" required></label>
+    <label>종류
+        <select name="species">
+            <option value="DOG">강아지</option>
+            <option value="CAT">고양이</option>
+            <option value="OTHER">기타</option>
+        </select>
+    </label>
+    <label>생일 (몰라도 괜찮아요) <input type="date" name="birthDate"></label>
+    <button type="submit">등록하기</button>
+</form>
+<p id="result" role="status"></p>
+
+<script src="/js/api.js"></script>
+<script>
+    const speciesNames = { DOG: "강아지", CAT: "고양이", OTHER: "기타" };
+    const form = document.getElementById("petForm");
+
+    async function showPets() {
+        const pets = await api("GET", "/api/pets");
+        const list = document.getElementById("pets");
+        list.textContent = "";
+        for (const pet of pets) {
+            addItem(list, pet.name + " (" + speciesNames[pet.species] + ")");
+        }
+        if (pets.length === 0) {
+            addItem(list, "아직 등록한 반려동물이 없습니다.");
+        }
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        data.birthDate = data.birthDate || null; // 비어 있으면 "값 없음"으로
+
+        try {
+            const pet = await api("POST", "/api/pets", data);
+            showResult(pet.name + " 등록을 마쳤습니다.");
+            form.reset();
+            await showPets();
+        } catch (error) {
+            showResult(error.message);
+        }
+    });
+
+    showPets().catch((error) => showResult(error.message));
+</script>
+</body>
+</html>
