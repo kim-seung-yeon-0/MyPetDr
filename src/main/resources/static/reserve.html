@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>예약하기</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav><a href="/">처음으로</a> <a href="/reservations.html">내 예약</a></nav>
+<h1>예약하기</h1>
+<form id="reserveForm">
+    <label>수의사 <select id="vet" required></select></label>
+    <label>반려동물 <select id="pet" required></select></label>
+    <label>날짜 <input type="date" id="date" required></label>
+    <div id="slots"></div>
+    <label>증상 <input type="text" id="symptom" maxlength="200"></label>
+    <button type="submit">예약하기</button>
+</form>
+<p id="result" role="status"></p>
+
+<script src="/js/api.js"></script>
+<script>
+    const vet = document.getElementById("vet");
+    const pet = document.getElementById("pet");
+    const date = document.getElementById("date");
+    const slots = document.getElementById("slots");
+    let selectedTime = null; // 고른 시간
+
+    // 선택 상자에 항목 하나를 추가한다
+    function addOption(select, value, text) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = text;
+        select.append(option);
+    }
+
+    // 오늘 날짜를 2026-12-21 같은 모양으로 만든다
+    function getToday() {
+        const now = new Date();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return now.getFullYear() + "-" + month + "-" + day;
+    }
+
+    // 시간 버튼을 보여준다
+    async function showSlots() {
+        selectedTime = null;
+        const url = "/api/vets/" + vet.value + "/slots?date=" + date.value;
+        const times = await api("GET", url);
+        slots.textContent = "";
+        for (const slot of times) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = slot.time.slice(0, 5); // 09:00:00 → 09:00
+            button.disabled = !slot.available;
+            button.addEventListener("click", () => {
+                slots.querySelector(".selected")?.classList.remove("selected");
+                button.classList.add("selected");
+                selectedTime = slot.time;
+            });
+            slots.append(button);
+        }
+    }
+
+    // 처음 열었을 때 할 일
+    async function start() {
+        for (const item of await api("GET", "/api/vets")) {
+            addOption(vet, item.id, item.name + " (" + item.specialty + ")");
+        }
+        const pets = await api("GET", "/api/pets");
+        for (const item of pets) {
+            addOption(pet, item.id, item.name);
+        }
+        if (pets.length === 0) {
+            showResult("먼저 반려동물을 등록해주세요.");
+        }
+        date.min = getToday();
+        date.value = getToday();
+        await showSlots();
+    }
+
+    function refreshSlots() {
+        if (date.value) {
+            showSlots().catch((error) => showResult(error.message));
+        }
+    }
+    vet.addEventListener("change", refreshSlots);
+    date.addEventListener("change", refreshSlots);
+
+    document.getElementById("reserveForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (selectedTime === null) {
+            showResult("시간을 골라주세요.");
+            return;
+        }
+        try {
+            await api("POST", "/api/reservations", {
+                vetId: vet.value,
+                petId: pet.value,
+                startTime: date.value + "T" + selectedTime,
+                symptom: document.getElementById("symptom").value
+            });
+            location.href = "/reservations.html";
+        } catch (error) {
+            showResult(error.message);
+            refreshSlots(); // 그 사이에 찬 시간을 다시 확인
+        }
+    });
+
+    start().catch((error) => showResult(error.message));
+</script>
+</body>
+</html>
