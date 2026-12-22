@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>예약 관리</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav><a href="/">처음으로</a></nav>
+<h1>예약 관리</h1>
+<label>날짜 <input type="date" id="date"></label>
+<ul id="reservations"></ul>
+<p id="result" role="status"></p>
+
+<script src="/js/api.js"></script>
+<script>
+    const date = document.getElementById("date");
+
+    // 지금 상태에서 누를 수 있는 버튼들
+    const nextStatuses = {
+        RESERVED: ["CHECKED_IN", "NO_SHOW", "CANCELED"],
+        CHECKED_IN: ["COMPLETED"],
+        COMPLETED: [],
+        CANCELED: [],
+        NO_SHOW: []
+    };
+
+    async function showReservations() {
+        const reservations = await api("GET", "/api/admin/reservations?date=" + date.value);
+        const list = document.getElementById("reservations");
+        list.textContent = "";
+        for (const item of reservations) {
+            const li = addItem(list, item.startTime.slice(11, 16) + " · "
+                    + item.vetName + " 선생님 · " + item.petName
+                    + " (" + item.memberName + ") · " + statusNames[item.status]);
+
+            for (const next of nextStatuses[item.status]) {
+                addButton(li, statusNames[next], () => changeStatus(item.id, next));
+            }
+        }
+        if (reservations.length === 0) {
+            addItem(list, "이 날은 예약이 없습니다.");
+        }
+    }
+
+    async function changeStatus(id, status) {
+        try {
+            await api("PATCH", "/api/admin/reservations/" + id + "/status", { status: status });
+            showResult("상태를 바꿨습니다.");
+        } catch (error) {
+            showResult(error.message);
+        }
+        await showReservations();
+    }
+
+    function refresh() {
+        if (date.value) {
+            showReservations().catch((error) => showResult(error.message));
+        }
+    }
+
+    date.value = getToday();
+    date.addEventListener("change", refresh);
+    refresh();
+</script>
+</body>
+</html>

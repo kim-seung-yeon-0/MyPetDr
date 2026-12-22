@@ -18,4 +18,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     // 내 예약 목록. 연결된 정보도 한 번에 가져온다
     @EntityGraph(attributePaths = {"member", "pet", "vet"})
     List<Reservation> findByMemberIdOrderByStartTimeDesc(Long memberId);
+
+    // 하루 예약 전체 (관리자용)
+    @EntityGraph(attributePaths = {"member", "pet", "vet"})
+    List<Reservation> findByStartTimeBetweenOrderByStartTime(
+            LocalDateTime start, LocalDateTime end);
 }
