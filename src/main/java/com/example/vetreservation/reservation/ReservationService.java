@@ -1,6 +1,7 @@
 package com.example.vetreservation.reservation;
 
 import com.example.vetreservation.common.BusinessException;
+import com.example.vetreservation.notification.ReservationChangedEvent;
 import com.example.vetreservation.pet.Pet;
 import com.example.vetreservation.pet.PetRepository;
 import com.example.vetreservation.vet.Vet;
@@ -13,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,7 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final VetRepository vetRepository;
     private final PetRepository petRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 예약하기
     @Transactional
@@ -51,7 +54,11 @@ public class ReservationService {
         // 5. 저장
         Reservation reservation = reservationRepository.save(
                 new Reservation(pet, vet, request.startTime(), request.symptom()));
-        return ReservationResponse.from(reservation);
+
+        // 6. 예약이 생겼다고 알린다
+        ReservationResponse response = ReservationResponse.from(reservation);
+        eventPublisher.publishEvent(new ReservationChangedEvent(response));
+        return response;
     }
 
     // 내 예약 목록
@@ -74,6 +81,8 @@ public class ReservationService {
                         HttpStatus.NOT_FOUND, "예약을 찾을 수 없습니다."));
 
         reservation.changeStatus(ReservationStatus.CANCELED);
+        eventPublisher.publishEvent(
+                new ReservationChangedEvent(ReservationResponse.from(reservation)));
     }
 
     // 수의사의 하루 예약 시간표
