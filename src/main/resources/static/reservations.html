@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>내 예약</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav><a href="/">처음으로</a> <a href="/reserve.html">예약하기</a></nav>
+<h1>내 예약</h1>
+<ul id="reservations"></ul>
+<p id="result" role="status"></p>
+
+<script src="/js/api.js"></script>
+<script>
+    async function showReservations() {
+        const reservations = await api("GET", "/api/reservations/me");
+        const list = document.getElementById("reservations");
+        list.textContent = "";
+        for (const item of reservations) {
+            const time = item.startTime.replace("T", " ").slice(0, 16);
+            const li = addItem(list, time + " · " + item.vetName + " 선생님 · "
+                    + item.petName + " · " + statusNames[item.status]);
+
+            if (item.status === "RESERVED") {
+                addButton(li, "취소", () => cancel(item.id));
+            }
+        }
+        if (reservations.length === 0) {
+            addItem(list, "아직 예약이 없습니다.");
+        }
+    }
+
+    async function cancel(id) {
+        if (!confirm("예약을 취소할까요?")) {
+            return;
+        }
+        try {
+            await api("PATCH", "/api/reservations/" + id + "/cancel");
+            showResult("예약을 취소했습니다.");
+        } catch (error) {
+            showResult(error.message);
+        }
+        await showReservations();
+    }
+
+    showReservations().catch((error) => showResult(error.message));
+</script>
+</body>
+</html>

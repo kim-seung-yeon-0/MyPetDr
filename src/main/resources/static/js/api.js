@@ -45,3 +45,21 @@ function addItem(list, text) {
     list.append(li);
     return li;
 }
+
+// 줄 끝에 버튼을 붙인다
+function addButton(li, text, onClick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.addEventListener("click", onClick);
+    li.append(button);
+}
+
+// 예약 상태를 한글로
+const statusNames = {
+    RESERVED: "예약됨",
+    CHECKED_IN: "접수함",
+    COMPLETED: "진료 완료",
+    CANCELED: "취소됨",
+    NO_SHOW: "오지 않음"
+};
