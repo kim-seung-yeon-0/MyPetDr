@@ -31,4 +31,11 @@ public class MemberService {
         // 4. 보여줄 정보만 담아서 돌려주기
         return MemberResponse.from(member);
     }
+
+    // 내 정보 조회
+    @Transactional(readOnly = true)
+    public MemberResponse getMember(Long memberId) {
+        Member member = memberRepository.findById(memberId).orElseThrow();
+        return MemberResponse.from(member);
+    }
 }

@@ -46,4 +46,11 @@ public class Member {
         this.phone = phone;
         this.role = Role.OWNER; // 가입하면 기본은 보호자
     }
+
+    // 관리자는 회원가입이 아니라 이 메서드로만 만든다
+    public static Member createAdmin(String email, String password, String name) {
+        Member admin = new Member(email, password, name, "-");
+        admin.role = Role.ADMIN;
+        return admin;
+    }
 }

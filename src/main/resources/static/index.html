@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MyPetDr</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<h1>MyPetDr</h1>
+<nav id="guestMenu">
+    <a href="/login.html">로그인</a>
+    <a href="/signup.html">회원가입</a>
+</nav>
+<nav id="memberMenu" hidden>
+    <a href="/reserve.html">예약하기</a>
+    <a href="/reservations.html">내 예약</a>
+    <a href="/pets.html">반려동물</a>
+    <a href="/admin.html" id="adminLink" hidden>관리자</a>
+    <button type="button" onclick="logout()">로그아웃</button>
+</nav>
+<p id="result" role="status"></p>
+
+<h2>우리 병원 수의사</h2>
+<ul id="vets"></ul>
+
+<script src="/js/api.js"></script>
+<script>
+    async function showVets() {
+        const vets = await api("GET", "/api/vets");
+        const list = document.getElementById("vets");
+        for (const vet of vets) {
+            addItem(list, vet.name + " 선생님 (" + vet.specialty + ")");
+        }
+    }
+
+    async function showMenu() {
+        const response = await fetch("/api/members/me");
+        if (!response.ok) {
+            return; // 로그인하지 않았으면 처음 메뉴 그대로
+        }
+        const me = await response.json();
+        document.getElementById("guestMenu").hidden = true;
+        document.getElementById("memberMenu").hidden = false;
+        document.getElementById("adminLink").hidden = me.role !== "ADMIN";
+        showResult(me.name + "님, 안녕하세요.");
+    }
+
+    showVets().catch((error) => showResult(error.message));
+    showMenu();
+</script>
+</body>
+</html>
