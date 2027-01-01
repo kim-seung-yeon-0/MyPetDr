@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="MyPetDr 로고">
+  <rect width="160" height="160" rx="36" fill="#17614f"/>
+  <g fill="#fff">
+    <ellipse cx="42" cy="74" rx="12" ry="16" transform="rotate(-20 42 74)"/>
+    <ellipse cx="66" cy="49" rx="12" ry="17"/>
+    <ellipse cx="94" cy="49" rx="12" ry="17"/>
+    <ellipse cx="118" cy="74" rx="12" ry="16" transform="rotate(20 118 74)"/>
+    <path d="M80 76c-20 0-37 20-37 36 0 12 9 18 19 18 7 0 11-3 18-3s11 3 18 3c10 0 19-6 19-18 0-16-17-36-37-36z"/>
+  </g>
+  <path d="M75 91h10v9h9v10h-9v9H75v-9h-9v-10h9z" fill="#e0a526"/>
+</svg>
